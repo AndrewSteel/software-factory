@@ -3,6 +3,10 @@
     "AndrewSteel/alice"
   ],
   "label": "factory",
+  "project": {
+    "owner": "AndrewSteel",
+    "number": 1
+  },
   "maxParallel": 1,
   "model": "opus",
   "models": {

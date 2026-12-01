@@ -355,7 +355,10 @@ async function fieldList(owner: string, number: number) {
 const toField = (f: any): BoardField => ({ id: f.id, options: Object.fromEntries((f.options ?? []).map((o: any) => [o.name, o.id])) });
 
 async function initBoard(cfg: Config) {
-  if (!cfg.project) return;
+  if (!cfg.project) {
+    log("board:off", { reason: "no project in config" });
+    return;
+  }
   const { owner, number } = cfg.project;
   try {
     const project = JSON.parse(await gh(["project", "view", String(number), "--owner", owner, "--format", "json"]));
