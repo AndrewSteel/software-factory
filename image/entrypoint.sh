@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Startet einen Factory-Job: Repo holen, Branch auschecken, Claude Code mit Playbook laufen lassen.
-# Erwartet: REPO, ISSUE, BRANCH, MODEL, WORKFLOW, GH_TOKEN, CLAUDE_CODE_OAUTH_TOKEN (oder ANTHROPIC_API_KEY)
+# Erwartet: REPO, ISSUE, BRANCH, MODEL, WORKFLOW, SKILL_MODELS (optional, JSON), GH_TOKEN, CLAUDE_CODE_OAUTH_TOKEN (oder ANTHROPIC_API_KEY)
 # und /work/prompt.md (vom Runner geschrieben). RESUME=1: Fortsetzung nach dem Nutzungslimit mit demselben
 # Arbeitsstand und derselben Claude-Session.
 set -euo pipefail
@@ -17,6 +17,20 @@ RESUME="${RESUME:-}"
 mkdir -p "$HOME/.claude/skills"
 if [ -d "/factory/workflows/$WORKFLOW/skills" ]; then
   cp -r "/factory/workflows/$WORKFLOW/skills/." "$HOME/.claude/skills/"
+fi
+# Modell pro Skill (skillModels in der Factory-Config): model: im Frontmatter des installierten Skills setzen
+if [ -n "${SKILL_MODELS:-}" ]; then
+  while IFS=$'\t' read -r SKILL SKILL_MODEL; do
+    F="$HOME/.claude/skills/$SKILL/SKILL.md"
+    [ -f "$F" ] || { log "skillModels: Skill $SKILL nicht gefunden"; continue; }
+    awk -v m="$SKILL_MODEL" 'NR == 1 && /^---$/ { fm = 1; print; next }
+      fm && /^model:/ { next }
+      fm && /^---$/ { print "model: " m; fm = 0 }
+      { print }' "$F" > "$F.tmp" && mv "$F.tmp" "$F"
+    log "Skill $SKILL nutzt Modell $SKILL_MODEL"
+  done < <(jq -r 'to_entries[]
+    | select((.key | test("^[A-Za-z0-9_-]+$")) and (.value | type == "string" and test("^[A-Za-z0-9._\\[\\]-]+$")))
+    | "\(.key)\t\(.value)"' <<<"$SKILL_MODELS")
 fi
 # Claude-Sessions im Job-Ordner ablegen: Sie überleben den Container, damit ein Lauf nach dem Limit fortgesetzt werden kann
 mkdir -p /work/claude-sessions

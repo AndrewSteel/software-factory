@@ -5,6 +5,17 @@
   "label": "factory",
   "maxParallel": 1,
   "model": "opus",
+  "models": {
+    "check": "sonnet",
+    "build": "opus",
+    "accept": "opus",
+    "improve": "opus"
+  },
+  "skillModels": {
+    "architecture": "opus",
+    "build": "sonnet",
+    "qa": "sonnet"
+  },
   "workflow": "alice",
   "pollSeconds": 60,
   "jobTimeoutMinutes": 120,

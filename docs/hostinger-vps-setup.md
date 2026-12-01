@@ -266,7 +266,9 @@ Die Konfiguration liegt in `/etc/software-factory/config.json`. Die wichtigsten 
 | Feld | Standard | Bedeutung |
 |---|---|---|
 | `maxParallel` | `2` | Wie viele Agent-Läufe gleichzeitig laufen (Prüfung, Entwicklung, Abnahme, Verbesserung), über alle Repos zusammen |
-| `model` | `opus` | Modell für alle Agents |
+| `model` | `opus` | Standard-Modell für alle Agents |
+| `models` | leer | Modell pro Container, überschreibt `model`: `check` (Prüfung), `build` (Bau: Skills `architecture`, `build`, `qa` in einer Session), `accept` (Abnahme), `improve` (Verbesserungs-Lauf). Z. B. `{"check": "sonnet", "build": "opus"}`. Fehlt eine Phase, gilt `model`. Für die einzelnen Skills im Bau-Container siehe `skillModels` |
+| `skillModels` | leer | Modell pro Workflow-Skill, z. B. `{"architecture": "opus", "build": "sonnet", "qa": "sonnet"}`. Der Container setzt es beim Start als `model:` ins Frontmatter des Skills; solange der Skill aktiv ist, arbeitet Claude mit diesem Modell. Ohne Eintrag gilt das Modell des Containers |
 | `jobTimeoutMinutes` | `90` | Danach wird ein Lauf abgebrochen |
 | `containerMemory` | `3g` | Arbeitsspeicher pro Agent-Container |
 | `preview.max` | `1` | Gleichzeitige Vorschauen |

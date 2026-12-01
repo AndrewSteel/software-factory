@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   buildPrompt, caddyConfig, humanCommentsSinceFactory, lastFactoryMarker, readJobFile, redact,
-  reworksSinceApproval, setFactoryLogin, writeJobFile, specPaths, isSecretFile, protectedHit, limitResumeAt, limitUntil, type Config,
+  reworksSinceApproval, setFactoryLogin, modelFor, writeJobFile, specPaths, isSecretFile, protectedHit, limitResumeAt, limitUntil, type Config,
 } from "./main.ts";
 
 const tmp = () => mkdtempSync(join(tmpdir(), "sf-test-"));
@@ -17,6 +17,15 @@ const cfg = (extra: Partial<Config> = {}): Config => ({
   repos: [], label: "factory", maxParallel: 1, model: "opus", workflow: "starter-kit", pollSeconds: 60,
   jobTimeoutMinutes: 90, image: "x", dataDir: tmp(), containerMemory: "3g", maxReworks: 2, ...extra,
 });
+test("modelFor nimmt das Modell der Phase, sonst das Standard-Modell", () => {
+  const conf = cfg({ model: "opus", models: { check: "sonnet", accept: "haiku" } });
+  assert.equal(modelFor(conf, "check"), "sonnet");
+  assert.equal(modelFor(conf, "accept"), "haiku");
+  assert.equal(modelFor(conf, "build"), "opus");
+  assert.equal(modelFor(conf, "improve"), "opus");
+  assert.equal(modelFor(cfg(), "build"), "opus");
+});
+
 const c = (login: string, body: string) => ({ author: { login }, body, createdAt: "2026-11-11T10:00:00Z" });
 const issue = (comments: any[]) => ({ number: 7, title: "T", body: "B", url: "u", labels: [], comments });
 
@@ -216,6 +225,11 @@ async function finishRun(phase: "check" | "build" | "accept", files: Record<stri
   return { metric, failedComment, dir };
 }
 const result = (extra = {}) => JSON.stringify({ type: "result", result: "fertig", num_turns: 3, ...extra }) + "\n";
+
+test("Metrik hält das Modell der Phase fest", async () => {
+  const r = await finishRun("accept", { "status.json": '{"status":"review"}', "claude.jsonl": result() }, 0, undefined, { models: { accept: "sonnet" } });
+  assert.equal(r.metric.model, "sonnet");
+});
 
 test("Bau ohne Prüfergebnis gilt nicht als gebaut", async () => {
   const r = await finishRun("build", { "status.json": '{"status":"accepting","pr":"https://x/pull/1"}', "claude.jsonl": result() });
