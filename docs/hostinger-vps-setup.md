@@ -268,7 +268,7 @@ Die Konfiguration liegt in `/etc/software-factory/config.json`. Die wichtigsten 
 | `maxParallel` | `2` | Wie viele Agent-Läufe gleichzeitig laufen (Prüfung, Entwicklung, Abnahme, Verbesserung), über alle Repos zusammen |
 | `model` | `opus` | Standard-Modell für alle Agents |
 | `models` | leer | Modell pro Container, überschreibt `model`: `check` (Prüfung), `build` (Bau: Skills `architecture`, `build`, `qa` in einer Session), `accept` (Abnahme), `improve` (Verbesserungs-Lauf). Z. B. `{"check": "sonnet", "build": "opus"}`. Fehlt eine Phase, gilt `model`. Für die einzelnen Skills im Bau-Container siehe `skillModels` |
-| `skillModels` | leer | Modell pro Workflow-Skill, z. B. `{"architecture": "opus", "build": "sonnet", "qa": "sonnet"}`. Der Container setzt es beim Start als `model:` ins Frontmatter des Skills; solange der Skill aktiv ist, arbeitet Claude mit diesem Modell. Ohne Eintrag gilt das Modell des Containers |
+| `skillModels` | leer | Modell pro Workflow-Skill, z. B. `{"architecture": "opus", "build": "sonnet", "qa": "sonnet"}`. Der Container setzt es beim Start als `model:` ins Frontmatter des Skills; solange der Skill aktiv ist, arbeitet Claude mit diesem Modell. Ohne Eintrag gilt das Modell des Containers. Details und Prüfung: [models.md](models.md) |
 | `jobTimeoutMinutes` | `90` | Danach wird ein Lauf abgebrochen |
 | `containerMemory` | `3g` | Arbeitsspeicher pro Agent-Container |
 | `preview.max` | `1` | Gleichzeitige Vorschauen |
@@ -277,7 +277,7 @@ Die Konfiguration liegt in `/etc/software-factory/config.json`. Die wichtigsten 
 | `improve.everyDays` | `0` (aus) | Automatischer Verbesserungs-Lauf alle X Tage. Sonst nur mit `factory-improve` |
 | `protectedPaths` | `[]` | Dateien, die ein Factory-PR nie ändern darf, z. B. `.factory/setup.json` oder Skripte, die du selbst mit echten Zugangsdaten ausführst. `ordner/` schützt einen ganzen Ordner. Ändert ein PR eine davon, wird der Bau abgelehnt |
 
-Nach Änderungen: `systemctl restart software-factory`.
+Nach Änderungen: `systemctl restart software-factory`. Ausnahme: `model`, `models` und `skillModels` liest der Runner in jedem Durchlauf neu, sie gelten ohne Neustart für jeden danach gestarteten Container.
 
 Der Standard `maxParallel: 2` passt zum KVM 2: zwei Läufe mit je bis zu 3 GB plus eine Vorschau. Mehr Parallelität braucht mehr Arbeitsspeicher und verbraucht vor allem schneller deine Claude-Limits. Mit einem Pro-Abo ist `1` die sicherere Wahl.
 

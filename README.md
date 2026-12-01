@@ -92,6 +92,8 @@ factory-stats --tage 7   # letzte Woche
 
 Weil jede Aufgabe denselben Ablauf durchläuft, siehst du so, ob eine Änderung am Playbook, an den Skills oder am Modell etwas bringt: Laufzeit pro Aufgabe, Anteil Rückfragen, wie oft die Abnahme beim ersten Mal besteht.
 
+Das Modell lässt sich pro Container (Prüfung, Bau, Abnahme, Verbesserung) und pro Skill im Bau (`architecture`, `build`, `qa`) einstellen: [docs/models.md](docs/models.md).
+
 ## Das Ziel-Repo
 
 Die Factory liest `.factory/setup.json` im Ziel-Repo:

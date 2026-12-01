@@ -24,6 +24,7 @@ Danach wie gewohnt:
 2. GitHub: `gh auth login -s project`
 3. Repo anbinden: `./scripts/add-repo.sh AndrewSteel/alice` (Labels, Board)
 4. Starten: `systemctl restart software-factory`, Logs: `journalctl -u software-factory -f`. In der Startzeile steht `"docker":"Docker-Wächter an"`.
+5. Modelle: In der Alice-Vorlage stehen `models` (pro Container: Prüfung, Bau, Abnahme, Verbesserung) und `skillModels` (pro Skill im Bau: `architecture`, `build`, `qa`). Anpassen in `/etc/software-factory/config.json`, siehe [models.md](models.md).
 
 Auf deinem Rechner nur `to-factory` installieren. Alice bringt eigene Projekt-Skills mit, die schon die Ordner-Ablage nutzen: `init` (neue Phase planen: PRD und Feature-Karte), `write-spec`, `refine` und `deploy`. Persönliche Skills gleichen Namens aus diesem Repo hätten Vorrang und würden Alices Versionen überdecken.
 

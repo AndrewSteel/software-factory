@@ -33,6 +33,7 @@ Die Spec (`spec.md`) ändert die Factory nie. Den Status pflegt sie in `features
   - Schritt **Architektur** → Skill `architecture` → `design.md` im Feature-Ordner (Bug: reproduzieren, roter Test)
   - Schritt **Umsetzung** → Skill `build`
   - Schritt **Tests** → Skill `qa` → `qa-report.md` im Feature-Ordner
+- **Modelle:** Prüfung, Bau und Abnahme laufen je in einem eigenen Container mit dem Modell aus `models.check|build|accept` der Factory-Config. Die drei Schritte des Baus teilen sich einen Container, ihr Modell steht in `skillModels.architecture|build|qa` (siehe `docs/models.md` im Factory-Repo).
 - **Abnahme:** Spec und Testszenarien gegen den PR-Branch: Dienste per Docker starten, APIs aufrufen, Frontend im Browser. Was nur mit Produktivsystemen geht (Home Assistant, echtes LLM, NAS, Google), wird mit Attrappen geprüft und im Bericht als „nicht live geprüft" markiert.
 
 ## Projekt-Skills von Alice
